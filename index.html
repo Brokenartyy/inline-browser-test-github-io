@@ -116,59 +116,62 @@
 
     <script>
         const iframe = document.getElementById('webFrame');
-        const addressInput = document.getElementById('addressInput');
-        const proxyBtn = document.getElementById('proxyBtn');
-        
-        let useProxy = true;
-        // Menggunakan layanan CORS proxy publik agar bisa menembus proteksi X-Frame-Options
-        const proxyUrl = "https://corsproxy.io";
+const addressInput = document.getElementById('addressInput');
+const proxyBtn = document.getElementById('proxyBtn');
 
-        // Fungsi navigasi utama
-        function navigateTo(url) {
-            let targetUrl = url.trim();
-            
-            // Tambahkan http jika user lupa mengetik
-            if (!/^https?:\/\//i.test(targetUrl)) {
-                targetUrl = 'https://' + targetUrl;
-            }
+let proxyIndex = 0;
+// Daftar jembatan gaib (Proxy) cadangan yang super kebal sensor
+const proxies = [
+    "https://corsproxy.io",
+    "https://allorigins.win",
+    "https://freeboard.io"
+];
 
-            addressInput.value = targetUrl;
+function navigateTo(url) {
+    let targetUrl = url.trim();
+    
+    if (!/^https?:\/\//i.test(targetUrl)) {
+        targetUrl = 'https://' + targetUrl;
+    }
 
-            // Jika pakai proxy, bungkus URL-nya
-            if (useProxy) {
-                iframe.src = proxyUrl + encodeURIComponent(targetUrl);
-            } else {
-                iframe.src = targetUrl;
-            }
-        }
+    addressInput.value = targetUrl;
 
-        // Listener saat user tekan Enter di Address Bar
-        addressInput.addEventListener('keypress', function (e) {
-            if (e.key === 'Enter') {
-                navigateTo(addressInput.value);
-            }
-        });
+    // Menembus sensor browser terbatas pakai proxy pilihan
+    if (proxyIndex < proxies.length) {
+        iframe.src = proxies[proxyIndex] + encodeURIComponent(targetUrl);
+    } else {
+        iframe.src = targetUrl; // Mode tanpa proxy
+    }
+}
 
-        // Kontrol Toolbar
-        function reloadIframe() {
-            iframe.src = iframe.src;
-        }
+addressInput.addEventListener('keypress', function (e) {
+    if (e.key === 'Enter') {
+        navigateTo(addressInput.value);
+    }
+});
 
-        function goHome() {
-            navigateTo("https://example.com");
-        }
+function reloadIframe() {
+    iframe.src = iframe.src;
+}
 
-        function toggleProxy() {
-            useProxy = !useProxy;
-            if (useProxy) {
-                proxyBtn.innerText = "Proxy: ON";
-                proxyBtn.classList.add('active');
-            } else {
-                proxyBtn.innerText = "Proxy: OFF";
-                proxyBtn.classList.remove('active');
-            }
-            navigateTo(addressInput.value); // Refresh halaman dengan mode baru
-        }
+function goHome() {
+    navigateTo("https://example.com");
+}
+
+// Fungsi tombol untuk ganti-ganti proxy kalau ada yang error/keblokir
+function toggleProxy() {
+    proxyIndex = (proxyIndex + 1) % (proxies.length + 1);
+    
+    if (proxyIndex === proxies.length) {
+        proxyBtn.innerText = "Proxy: OFF";
+        proxyBtn.style.backgroundColor = "#4f5054";
+    } else {
+        proxyBtn.innerText = "Proxy Kustom " + (proxyIndex + 1);
+        proxyBtn.style.backgroundColor = "#0b57d0";
+    }
+    navigateTo(addressInput.value);
+}
+
     </script>
 </body>
 </html>
