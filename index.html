@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inline Browser Preview</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+        body {
+            background-color: #202124;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        /* Toolbar Browser */
+        .browser-toolbar {
+            background-color: #35363a;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid #202124;
+        }
+        .nav-buttons {
+            display: flex;
+            gap: 8px;
+        }
+        .btn {
+            background: none;
+            border: none;
+            color: #e8eaed;
+            font-size: 18px;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 4px;
+            transition: background 0.2s;
+        }
+        .btn:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        /* Address Bar */
+        .address-bar-container {
+            flex-grow: 1;
+            display: flex;
+            align-items: center;
+            background-color: #202124;
+            border-radius: 20px;
+            padding: 6px 16px;
+            border: 1px solid transparent;
+        }
+        .address-bar-container:focus-within {
+            border-color: #8ab4f8;
+            background-color: #28292c;
+        }
+        .address-input {
+            width: 100%;
+            background: none;
+            border: none;
+            color: #e8eaed;
+            font-size: 14px;
+            outline: none;
+        }
+        /* Proxy Toggle Button */
+        .proxy-toggle {
+            font-size: 12px;
+            padding: 6px 12px;
+            border-radius: 12px;
+            background-color: #4f5054;
+            color: #fff;
+            border: none;
+            cursor: pointer;
+        }
+        .proxy-toggle.active {
+            background-color: #0b57d0;
+        }
+        /* Area Iframe */
+        .browser-content {
+            flex-grow: 1;
+            background-color: #fff;
+            position: relative;
+        }
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            background-color: #fff;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Toolbar Browser -->
+    <div class="browser-toolbar">
+        <div class="nav-buttons">
+            <button class="btn" onclick="reloadIframe()">🔄</button>
+            <button class="btn" onclick="goHome()">🏠</button>
+        </div>
+        
+        <div class="address-bar-container">
+            <input type="text" id="addressInput" class="address-input" value="https://example.com" placeholder="Ketik URL lalu tekan Enter...">
+        </div>
+
+        <button id="proxyBtn" class="proxy-toggle active" onclick="toggleProxy()">Proxy: ON</button>
+    </div>
+
+    <!-- Tempat Iframe Browser -->
+    <div class="browser-content">
+        <iframe id="webFrame" src="https://example.com" allow="fullscreen"></iframe>
+    </div>
+
+    <script>
+        const iframe = document.getElementById('webFrame');
+        const addressInput = document.getElementById('addressInput');
+        const proxyBtn = document.getElementById('proxyBtn');
+        
+        let useProxy = true;
+        // Menggunakan layanan CORS proxy publik agar bisa menembus proteksi X-Frame-Options
+        const proxyUrl = "https://corsproxy.io";
+
+        // Fungsi navigasi utama
+        function navigateTo(url) {
+            let targetUrl = url.trim();
+            
+            // Tambahkan http jika user lupa mengetik
+            if (!/^https?:\/\//i.test(targetUrl)) {
+                targetUrl = 'https://' + targetUrl;
+            }
+
+            addressInput.value = targetUrl;
+
+            // Jika pakai proxy, bungkus URL-nya
+            if (useProxy) {
+                iframe.src = proxyUrl + encodeURIComponent(targetUrl);
+            } else {
+                iframe.src = targetUrl;
+            }
+        }
+
+        // Listener saat user tekan Enter di Address Bar
+        addressInput.addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                navigateTo(addressInput.value);
+            }
+        });
+
+        // Kontrol Toolbar
+        function reloadIframe() {
+            iframe.src = iframe.src;
+        }
+
+        function goHome() {
+            navigateTo("https://example.com");
+        }
+
+        function toggleProxy() {
+            useProxy = !useProxy;
+            if (useProxy) {
+                proxyBtn.innerText = "Proxy: ON";
+                proxyBtn.classList.add('active');
+            } else {
+                proxyBtn.innerText = "Proxy: OFF";
+                proxyBtn.classList.remove('active');
+            }
+            navigateTo(addressInput.value); // Refresh halaman dengan mode baru
+        }
+    </script>
+</body>
+</html>
